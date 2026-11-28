@@ -335,6 +335,10 @@ class BGBoardHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get('Content-Length', 0))
         body   = json.loads(self.rfile.read(length))
         save_id   = body.get('id') or str(uuid.uuid4())[:8]
+        # A save id is one plain name: no folders, no "..", so a save can only
+        # ever be written inside SAVES_DIR (security pass, Nov 28).
+        if not isinstance(save_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', save_id):
+            self.send_json({'error': 'Bad save id'}, 400); return
         save_name = body.get('name', 'Untitled')
         state_data = body.get('state', {})
         # If updating an existing save, verify ownership first
