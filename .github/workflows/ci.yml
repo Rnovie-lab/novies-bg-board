@@ -1,0 +1,36 @@
+name: CI
+
+# Runs on every push and pull request. No real schedules, no keys.
+#
+# What this covers: every Python file compiles, and the server hands out
+# only its own page files (tests/test_static_paths.py).
+#
+# What this does NOT cover: the schedule parser tests (tests/run_tests.py and
+# tests/test_day_19_fix.py). They need real shooting schedules, and those
+# stay off GitHub because this repo is public. Run them on the Mac before
+# any parser change:  python3 tests/run_tests.py
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Every Python file compiles
+        run: python -m compileall -q *.py tests
+      - name: The server only hands out its own page files
+        run: python tests/test_static_paths.py
